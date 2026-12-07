@@ -5,7 +5,7 @@ export interface MenuItem {
     | 'Coffee & Chai'
     | 'Coolers & Shakes'
     | 'Toasts & Burgers'
-    | 'Pizza & Fries'
+    | 'Pizza, Maggi & Fries'
     | 'Waffles & Desserts';
   price: number;
   description: string;
@@ -23,12 +23,15 @@ export interface BeverageSpotlight {
   serving: 'Hot' | 'Iced';
 }
 
+export type GalleryCategory = 'Ambience & Turf' | 'Kitchen & Counter' | 'Food & Menu';
+
 export interface GalleryItem {
   id: string;
   src: string;
   alt: string;
   title: string;
   caption: string;
+  category: GalleryCategory;
   spanClass: string;
 }
 
@@ -43,7 +46,7 @@ export interface CustomerReview {
 
 export const CAFE_INFO = {
   name: "AD's Cafe",
-  tagline: 'Specialty Coffee, Kulhad Chai & Honest Cafe Kitchen',
+  tagline: 'Specialty Coffee, Kulhad Chai & Open-Air Cafe Kitchen',
   address:
     'Anant University Road, Bopal, Godhavi, Ahmedabad, Gujarat 382115, India',
   shortAddress: 'Anant University Road, Bopal, Godhavi, Ahmedabad',
@@ -55,7 +58,7 @@ export const CAFE_INFO = {
   directionsHref:
     'https://www.google.com/maps/dir/?api=1&destination=AD%27s+Cafe+Anant+University+Road+Bopal+Godhavi+Ahmedabad+Gujarat+382115',
   mapsSearchHref:
-    'https://www.google.com/maps/search/?api=1&query=AD%27s+Cafe+Anant+University+Road+Bopal+Godhavi+Ahmedabad+382115',
+    'https://www.google.com/maps/search/?api=1&query=AD%27s+Cafe+Anant+University+Road+Bopal+Godhavi+Ahmedabad+Gujarat+382115',
   rating: 4.4,
   reviewCount: 49,
   budget: '₹1–200 per person',
@@ -67,8 +70,18 @@ export const CAFE_INFO = {
 };
 
 export const CAFE_IMAGES = {
-  hero: '/src/assets/images/hero_ads_cafe_ambience_1796655140679.jpg',
-  about: '/src/assets/images/about_barista_pourover_1796655140664.jpg',
+  // Real AD's Cafe photographs provided by owner
+  storefront: '/assets/aistudio/image_77e861dc.png',
+  swings: '/assets/aistudio/image_2a722f69.png',
+  lawnSign: '/assets/aistudio/image_5cce126c.png',
+  monsoonTurf: '/assets/aistudio/image_91c28f48.png',
+  parking: '/assets/aistudio/image_1d6e7c94.png',
+  chaiCounter: '/assets/aistudio/image_877e04ee.png',
+  pavilion: '/assets/aistudio/image_937cb073.png',
+  printedMenu: '/assets/aistudio/image_b183534f.png',
+  kitchen: '/assets/aistudio/image_07487e5f.png',
+  // Culinary editorial close-ups
+  barista: '/src/assets/images/about_barista_pourover_1796655140664.jpg',
   beverage: '/src/assets/images/beverage_specialty_coffee_1796655140654.jpg',
   toastie: '/src/assets/images/menu_artisan_toastie_1796655141648.jpg',
   waffle: '/src/assets/images/menu_belgian_waffle_1796655141836.jpg',
@@ -80,7 +93,7 @@ export const MENU_CATEGORIES = [
   'Coffee & Chai',
   'Coolers & Shakes',
   'Toasts & Burgers',
-  'Pizza & Fries',
+  'Pizza, Maggi & Fries',
   'Waffles & Desserts',
 ] as const;
 
@@ -102,7 +115,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Toasts & Burgers',
     price: 165,
     description:
-      'Crisp butter-griddled sourdough stuffed with oregano-marinated malai paneer, aged cheddar pull, and spiced potato wedges.',
+      'Crisp butter-griddled toastie stuffed with oregano-marinated malai paneer, aged cheddar pull, and spiced potato wedges.',
     tag: 'Chef Pick',
     image: CAFE_IMAGES.toastie,
     featured: true,
@@ -113,10 +126,27 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Waffles & Desserts',
     price: 175,
     description:
-      'Golden crisp liege-style waffle finished with warm dark cocoa ganache, crushed roasted hazelnuts, and Madagascar vanilla scoop.',
+      'Golden crisp waffle finished with warm dark cocoa ganache, crushed roasted hazelnuts, and Madagascar vanilla scoop.',
     tag: 'Bestseller',
     image: CAFE_IMAGES.waffle,
     featured: true,
+  },
+  {
+    id: 'kulhad-masala-chai',
+    name: 'Adrak Elaichi Special Chai',
+    category: 'Coffee & Chai',
+    price: 30,
+    description:
+      'Freshly pounded ginger, cardamom, and Assam CTC simmered slowly and poured piping hot at our chai counter.',
+    tag: 'Campus Favourite',
+  },
+  {
+    id: 'classic-cappuccino',
+    name: 'Velvet Latte & Cappuccino',
+    category: 'Coffee & Chai',
+    price: 95,
+    description:
+      'Balanced 100% Chikmagalur single-estate espresso beneath silky micro-foam latte art.',
   },
   {
     id: 'saffron-cortado',
@@ -124,33 +154,8 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Coffee & Chai',
     price: 110,
     description:
-      'Double ristretto balanced with textured milk, crushed green cardamom pods, and warm Kashmiri saffron strands.',
+      'Double ristretto balanced with textured milk, crushed green cardamom pods, and Kashmiri saffron strands.',
     tag: 'House Craft',
-  },
-  {
-    id: 'kulhad-masala-chai',
-    name: 'Adrak Elaichi Kulhad Chai',
-    category: 'Coffee & Chai',
-    price: 40,
-    description:
-      'Freshly pounded ginger, cardamom, and Assam CTC simmered slowly and poured steaming into fired clay kulhads.',
-    tag: 'Campus Favourite',
-  },
-  {
-    id: 'classic-cappuccino',
-    name: 'Velvet Cappuccino',
-    category: 'Coffee & Chai',
-    price: 95,
-    description:
-      'Balanced 100% Chikmagalur single-estate espresso beneath dense micro-foam.',
-  },
-  {
-    id: 'pour-over-v60',
-    name: 'Single-Estate V60 Pour Over',
-    category: 'Coffee & Chai',
-    price: 130,
-    description:
-      'Clean, aromatic hand-brewed filter coffee highlighting bright citrus and cocoa nib notes.',
   },
   {
     id: 'signature-frappe',
@@ -158,74 +163,75 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Coolers & Shakes',
     price: 120,
     description:
-      'Double-shot espresso whipped with vanilla cream, dark chocolate drizzle, and crushed ice.',
+      'Double-shot espresso whipped with vanilla cream, chocolate shavings, and crushed ice.',
     tag: 'Bestseller',
   },
   {
-    id: 'biscoff-thick-shake',
-    name: 'Caramelized Biscoff Shake',
+    id: 'choco-oreo-shake',
+    name: 'Loaded Oreo & Belgian Choco Shake',
     category: 'Coolers & Shakes',
-    price: 170,
+    price: 160,
     description:
-      'Spiced speculoos cookie butter spun into thick chilled dairy cream with crunchy biscuit crumble.',
+      'Thick chilled dairy shake blended with dark cocoa, crushed chocolate cookies, and whipped cream.',
   },
   {
-    id: 'jamun-mint-cooler',
-    name: 'Kala Jamun & Mint Sparkler',
+    id: 'fresh-fruit-juice',
+    name: 'Fresh Seasonal Fruit Cooler',
     category: 'Coolers & Shakes',
     price: 90,
     description:
-      'Tangy purple jamun pulp, crushed pudina, and rock salt lifted with chilled sparkling soda.',
+      'Cold-pressed mango, orange, or mixed berry refresher served chilled with mint.',
   },
   {
-    id: 'peri-peri-paneer-burger',
-    name: 'Crispy Peri-Peri Paneer Brioche Burger',
+    id: 'classic-veg-burger',
+    name: "AD's Crispy Veg Cheese Burger",
     category: 'Toasts & Burgers',
-    price: 155,
+    price: 110,
     description:
-      'Panko-crusted cottage cheese patty, house chipotle aioli, pickled jalapeños, and crisp iceberg in toasted brioche.',
+      'Toasted sesame brioche bun layered with crispy herb patty, cheddar slice, farm tomatoes, and lettuce.',
     tag: 'Popular',
   },
   {
-    id: 'garlic-mushroom-melt',
-    name: 'Roasted Garlic & Spinach Melt',
+    id: 'triple-club-sandwich',
+    name: 'Triple-Decker Cafe Club Sandwich',
     category: 'Toasts & Burgers',
-    price: 140,
+    price: 125,
     description:
-      'Buttery multigrain panini pressed with sautéed button mushrooms, baby spinach, mozzarella, and black pepper.',
+      'Three-layer golden toasted bread packed with crunchy coleslaw, cucumber, tomato, mint chutney, and cheese.',
   },
   {
-    id: 'bombay-masala-grill',
-    name: 'Bopal Special Masala Cheese Grill',
+    id: 'crispy-samosa-plate',
+    name: 'Crispy Punjabi Samosa & Chutney (2 Pcs)',
     category: 'Toasts & Burgers',
-    price: 115,
+    price: 50,
     description:
-      'Three-layer toasted sandwich layered with coriander-mint chutney, spiced potato, crisp veggies, and Amul cheese.',
+      'Flaky golden pastry stuffed with roasted cumin potatoes and green peas, served hot with tangy ketchup & mint dip.',
   },
   {
     id: 'margherita-flatbread',
-    name: 'Wood-Fired Margherita Flatbread',
-    category: 'Pizza & Fries',
+    name: 'Garden Veg & Olive Thin-Crust Pizza',
+    category: 'Pizza, Maggi & Fries',
     price: 185,
     description:
-      'Hand-stretched thin crust baked with San Marzano style tomato passata, fresh basil leaves, and blistered mozzarella.',
+      'Crisp oven-baked 8-inch crust topped with tangy tomato sauce, olives, bell peppers, tomatoes, and melted mozzarella.',
     tag: 'Dine-in Hit',
   },
   {
-    id: 'peri-peri-fries',
-    name: 'Crispy Peri-Peri Fries & Herb Dip',
-    category: 'Pizza & Fries',
-    price: 110,
+    id: 'masala-tadke-maggi',
+    name: 'Vegetable Tadka Masala Maggi',
+    category: 'Pizza, Maggi & Fries',
+    price: 75,
     description:
-      'Double-fried skin-on golden potatoes tossed in house smoked paprika spice dust with roasted garlic aioli.',
+      'Steaming street-style masala noodles tossed with sautéed onions, sweet corn, green chillies, and butter.',
+    tag: 'Bestseller',
   },
   {
-    id: 'creamy-pesto-penne',
-    name: 'Basil Pesto & Sundried Tomato Penne',
-    category: 'Pizza & Fries',
-    price: 190,
+    id: 'peri-peri-fries',
+    name: 'Golden Salted & Peri-Peri French Fries',
+    category: 'Pizza, Maggi & Fries',
+    price: 95,
     description:
-      'Al dente penne coated in fresh sweet basil walnut pesto, parmesan, sweet corn, and garlic bread slice.',
+      'Crisp double-fried potato fries served in our signature AD’s Cafe box with rich tomato ketchup.',
   },
   {
     id: 'sizzling-brownie',
@@ -241,7 +247,7 @@ export const MENU_ITEMS: MenuItem[] = [
     category: 'Waffles & Desserts',
     price: 85,
     description:
-      'Soft bakery knot brushed with brown butter and aromatic cinnamon sugar—ideal alongside afternoon chai.',
+      'Soft bakery knot brushed with brown butter and aromatic cinnamon sugar—ideal alongside evening chai.',
   },
 ];
 
@@ -272,55 +278,114 @@ export const SPECIAL_BEVERAGES: BeverageSpotlight[] = [
   },
   {
     id: 'spec-4',
-    name: 'Adrak Elaichi Kulhad Chai',
-    originNote: 'Assam Second Flush · Fired Earthen Clay',
-    tastingNotes: 'Fresh crushed ginger, warm spice, earthy aroma',
-    price: 40,
+    name: 'Adrak Elaichi Special Chai',
+    originNote: 'Assam Second Flush · Brewed Fresh at Counter',
+    tastingNotes: 'Fresh crushed ginger, warm cardamom, brisk comfort',
+    price: 30,
     serving: 'Hot',
   },
 ];
 
 export const GALLERY_ITEMS: GalleryItem[] = [
   {
-    id: 'gal-1',
-    src: CAFE_IMAGES.feast,
-    alt: "Full table spread at AD's Cafe featuring kulhad chai, cold coffee, peri-peri fries, flatbread, and brownie skillet",
-    title: 'The Evening Table',
+    id: 'gal-storefront',
+    src: CAFE_IMAGES.storefront,
+    alt: "Illuminated AD's Cafe entrance with classic Roman wall clock and warm fairy lights at night",
+    title: "AD's Cafe Storefront & Roman Clock",
     caption:
-      'Kulhad masala chai, cold coffee frappe, wood-fired margherita, peri-peri fries, and warm brownie skillet.',
-    spanClass: 'md:col-span-2 md:row-span-2',
+      'Our glowing evening landmark on Anant University Road with warm Edison bulbs and open patio seating.',
+    category: 'Ambience & Turf',
+    spanClass: 'md:col-span-2',
   },
   {
-    id: 'gal-2',
-    src: CAFE_IMAGES.beverage,
-    alt: 'Iced hazelnut cold brew and saffron cardamom cortado on a brass tray',
-    title: 'Brewed to Order',
-    caption: 'Layered cold brew & kesar elaichi cortado served on brushed brass.',
+    id: 'gal-pavilion',
+    src: CAFE_IMAGES.pavilion,
+    alt: "Covered teakwood table dining pavilion under warm string lights at AD's Cafe",
+    title: 'Evening Dining Pavilion',
+    caption:
+      'Shaded wooden tables lit by warm canopy bulbs and ambient evening glow for unhurried group hangouts.',
+    category: 'Ambience & Turf',
     spanClass: 'md:col-span-1',
   },
   {
-    id: 'gal-3',
-    src: CAFE_IMAGES.toastie,
-    alt: 'Herb paneer and cheddar sourdough toastie with potato wedges',
-    title: 'Kitchen Signatures',
-    caption: 'Crisp griddled herb paneer sourdough toastie with seasoned wedges.',
+    id: 'gal-swings',
+    src: CAFE_IMAGES.swings,
+    alt: "Twilight garden swing seating and courtyard lawn at AD's Cafe",
+    title: 'Twilight Garden Swings',
+    caption:
+      'Open-air garden swings overlooking green lawns and string lights—ideal for breezy Bopal evenings.',
+    category: 'Ambience & Turf',
     spanClass: 'md:col-span-1',
   },
   {
-    id: 'gal-4',
-    src: CAFE_IMAGES.waffle,
-    alt: 'Belgian waffle with dark chocolate ganache, hazelnuts, and vanilla ice cream',
-    title: 'Sweet Finishes',
-    caption: 'Warm Belgian waffle with roasted hazelnuts & dark cocoa ganache.',
+    id: 'gal-lawn-sign',
+    src: CAFE_IMAGES.lawnSign,
+    alt: "Round illuminated AD's Cafe sign with open garden lawn and swing seating",
+    title: 'Open-Air Courtyard & Swing Lounge',
+    caption:
+      'Lush green turf lawn, round illuminated signage, and comfortable swings right beside the kitchen counter.',
+    category: 'Ambience & Turf',
     spanClass: 'md:col-span-1',
   },
   {
-    id: 'gal-5',
-    src: CAFE_IMAGES.hero,
-    alt: "Sunlit interior of AD's Cafe on Anant University Road, Bopal",
-    title: 'Sunlit Mornings in Bopal',
-    caption: 'Teakwood tables, tall sunlit windows, and unhurried conversations.',
+    id: 'gal-monsoon-turf',
+    src: CAFE_IMAGES.monsoonTurf,
+    alt: "AD's Cafe illuminated during monsoon rain next to the box-cricket turf net",
+    title: 'Monsoon Nights Beside the Turf',
+    caption:
+      'Rain-washed evenings right next to the floodlit box-cricket turf—chai and hot fries after every match.',
+    category: 'Ambience & Turf',
     spanClass: 'md:col-span-1',
+  },
+  {
+    id: 'gal-parking',
+    src: CAFE_IMAGES.parking,
+    alt: "Wide illuminated courtyard and parking area outside AD's Cafe at night",
+    title: 'Spacious Courtyard & Parking',
+    caption:
+      'Generous, well-lit paved courtyard with hassle-free two-wheeler and car parking right outside.',
+    category: 'Ambience & Turf',
+    spanClass: 'md:col-span-1',
+  },
+  {
+    id: 'gal-kitchen',
+    src: CAFE_IMAGES.kitchen,
+    alt: "Clean modern AD's Cafe kitchen interior with sandwich griller, OTG oven, and wooden cabinetry",
+    title: 'Spotless Open Kitchen',
+    caption:
+      'Hygienic stainless-steel prep counters, dedicated sandwich grillers, OTG oven, and organized pantry.',
+    category: 'Kitchen & Counter',
+    spanClass: 'md:col-span-1',
+  },
+  {
+    id: 'gal-chai',
+    src: CAFE_IMAGES.chaiCounter,
+    alt: "Fresh chai cups ready on the AD's Cafe serving counter",
+    title: 'Fresh Off the Chai Counter',
+    caption:
+      'Quick-serve hot chai and takeaway cups poured fresh throughout the day at the front bar.',
+    category: 'Kitchen & Counter',
+    spanClass: 'md:col-span-1',
+  },
+  {
+    id: 'gal-printed-menu',
+    src: CAFE_IMAGES.printedMenu,
+    alt: "AD's Cafe visual menu showcase featuring burgers, fries, pizza, sandwiches, Maggi, samosas, and shakes",
+    title: 'House Menu Favourites',
+    caption:
+      'Crispy burgers, peri-peri fries, thin-crust pizzas, club sandwiches, masala Maggi, and thick shakes.',
+    category: 'Food & Menu',
+    spanClass: 'md:col-span-1',
+  },
+  {
+    id: 'gal-feast',
+    src: CAFE_IMAGES.feast,
+    alt: "Full table spread featuring kulhad chai, cold coffee, peri-peri fries, margherita pizza, and brownie",
+    title: 'The Evening Table Spread',
+    caption:
+      'Everything from earthen masala chai and cold coffee frappes to wood-fired pizza and warm brownies.',
+    category: 'Food & Menu',
+    spanClass: 'md:col-span-2',
   },
 ];
 
@@ -332,7 +397,7 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     topic: 'Coffee & Chai',
     rating: 5,
     comment:
-      "Our go-to spot right after studio critiques. The Iced Hazelnut Cold Brew and ₹40 Kulhad Chai punch way above their price—easily the best ₹1–200 hangout near Bopal.",
+      "Our go-to spot right after studio critiques. The Iced Hazelnut Cold Brew and ₹30 Special Chai punch way above their price—easily the best ₹1–200 hangout near Bopal.",
   },
   {
     id: 'rev-2',
@@ -341,16 +406,16 @@ export const CUSTOMER_REVIEWS: CustomerReview[] = [
     topic: 'Food',
     rating: 4,
     comment:
-      'The Herb Paneer Sourdough Toastie and Peri-Peri Fries come out piping hot and crisp every single time. Super clean kitchen and quick takeaway packing.',
+      'The Club Sandwich, Tadka Maggi, and Golden Fries come out piping hot and crisp every single time. Super clean kitchen and quick takeaway packing.',
   },
   {
     id: 'rev-3',
     author: 'Devansh Shah',
-    context: 'Product Designer · Remote Work Regular',
+    context: 'Product Designer · Box Cricket Regular',
     topic: 'Ambience',
     rating: 5,
     comment:
-      'Calm lighting, comfortable teak seating, and great music without loud chaos. You can comfortably spend an afternoon sketching or working over a cortado.',
+      'Love the open-air garden swings and warm string lights—especially after a turf cricket match or during monsoon evenings. Easy parking and zero rush.',
   },
   {
     id: 'rev-4',

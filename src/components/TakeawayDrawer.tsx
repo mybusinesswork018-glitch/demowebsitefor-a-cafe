@@ -1,10 +1,22 @@
 import { useState } from 'react';
-import { Minus, Plus, ShoppingBag, Trash2, X, ArrowUpRight, Phone } from 'lucide-react';
+import {
+  ArrowUpRight,
+  Minus,
+  Phone,
+  Plus,
+  ShoppingBag,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { CAFE_INFO, MenuItem } from '../data/cafeData';
+import type { TranslationBundle } from '../i18n/translations';
+
+export type ItemPrepOption = 'Standard' | 'Less Sugar' | 'Extra Spicy' | 'Jain Prep';
 
 export interface BagLine {
   item: MenuItem;
   quantity: number;
+  prep?: ItemPrepOption;
 }
 
 interface TakeawayDrawerProps {
@@ -12,19 +24,38 @@ interface TakeawayDrawerProps {
   onClose: () => void;
   items: BagLine[];
   onUpdateQty: (id: string, delta: number) => void;
+  onUpdatePrep: (id: string, prep: ItemPrepOption) => void;
   onRemoveItem: (id: string) => void;
   onClearBag: () => void;
+  t: TranslationBundle['drawer'];
+  menuItemsText: TranslationBundle['menu']['items'];
 }
+
+const PREP_OPTIONS: ItemPrepOption[] = [
+  'Standard',
+  'Less Sugar',
+  'Extra Spicy',
+  'Jain Prep',
+];
 
 export function TakeawayDrawer({
   isOpen,
   onClose,
   items,
   onUpdateQty,
+  onUpdatePrep,
   onRemoveItem,
   onClearBag,
+  t,
+  menuItemsText,
 }: TakeawayDrawerProps) {
-  const [serviceMode, setServiceMode] = useState<'Takeaway' | 'Dine-in'>('Takeaway');
+  const [serviceMode, setServiceMode] = useState<
+    'Takeaway' | 'Dine-in' | 'Group'
+  >('Takeaway');
+  const [guestCount, setGuestCount] = useState<'2' | '4' | '6' | '8+'>('2');
+  const [pickupWindow, setPickupWindow] = useState<
+    'In 15 mins' | 'In 30 mins' | 'In 1 hour' | 'Evening (7–9 PM)'
+  >('In 15 mins');
   const [guestName, setGuestName] = useState('');
   const [notes, setNotes] = useState('');
 
@@ -37,19 +68,36 @@ export function TakeawayDrawer({
 
   const buildWhatsAppOrderUrl = () => {
     const orderLines = items
-      .map(
-        (line) =>
-          `- ${line.quantity}x ${line.item.name} (₹${line.item.price * line.quantity})`
-      )
+      .map((line) => {
+        const displayName = menuItemsText[line.item.id]?.name ?? line.item.name;
+        const prepText =
+          line.prep && line.prep !== 'Standard'
+            ? ` [${t.prepOptions[line.prep]}]`
+            : '';
+        return `- ${line.quantity}x ${displayName}${prepText} (₹${
+          line.item.price * line.quantity
+        })`;
+      })
       .join('\n');
+
+    const windowLabel = t.arrivalOptions[pickupWindow];
+    const guestLabel = t.guestOptions[guestCount];
+    const serviceLabel =
+      serviceMode === 'Takeaway'
+        ? `${t.modes.Takeaway} (${windowLabel})`
+        : serviceMode === 'Dine-in'
+        ? `${t.modes['Dine-in']} (${guestLabel} · ${windowLabel})`
+        : `${t.modes.Group} (${guestLabel} · ${windowLabel})`;
 
     const message = [
       `Hello ${CAFE_INFO.name}!`,
-      `Order Type: ${serviceMode}`,
+      `Order Type: ${serviceLabel}`,
       guestName.trim() ? `Name: ${guestName.trim()}` : null,
       '',
-      items.length > 0 ? 'Order Items:\n' + orderLines : 'I would like to place a cafe order / reserve a table.',
-      items.length > 0 ? `\nEstimated Total: ₹${subtotal}` : null,
+      items.length > 0
+        ? 'Order Items:\n' + orderLines
+        : 'I would like to place a cafe order / reserve a table.',
+      items.length > 0 ? `\n${t.subtotalLabel}: ₹${subtotal}` : null,
       notes.trim() ? `Notes: ${notes.trim()}` : null,
     ]
       .filter(Boolean)
@@ -62,7 +110,7 @@ export function TakeawayDrawer({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-[#161514]/50 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="takeaway-drawer-title"
@@ -72,129 +120,226 @@ export function TakeawayDrawer({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="relative z-10 w-full max-w-md bg-[#F8F8F6] text-[#161514] h-full flex flex-col border-l border-[#161514]/10 shadow-2xl">
+      <div className="relative z-10 w-full max-w-md bg-[#15100D] text-[#F5EFE6] h-full flex flex-col border-l border-[#D4A359]/20 shadow-2xl">
         {/* Header */}
-        <div className="px-6 py-5 border-b border-[#161514]/10 flex items-center justify-between">
+        <div className="px-6 py-5 border-b border-[#D4A359]/15 flex items-center justify-between gap-3">
           <div>
             <h2
               id="takeaway-drawer-title"
-              className="font-serif text-2xl font-semibold text-[#161514]"
+              className="font-serif text-2xl font-semibold text-[#F5EFE6]"
             >
-              Your Cafe Order
+              {t.title}
             </h2>
-            <p className="text-xs text-[#5C5852] mt-0.5">
-              Dine-in &amp; Takeaway · Ready in 10–15 mins
-            </p>
+            <p className="text-xs text-[#C7B8A5] mt-0.5">{t.subtitle}</p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close order bag"
-            className="w-10 h-10 inline-flex items-center justify-center rounded-md hover:bg-[#EFEFED] text-[#161514] transition-colors cursor-pointer"
+            aria-label={t.closeAria}
+            className="w-10 h-10 inline-flex items-center justify-center rounded-md hover:bg-[#241B15] text-[#F5EFE6] transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Service Mode Switch */}
-        <div className="px-6 pt-5">
-          <div className="grid grid-cols-2 gap-1 p-1 bg-[#EFEFED] rounded-lg">
-            {(['Takeaway', 'Dine-in'] as const).map((mode) => (
+        <div className="px-6 pt-5 space-y-3">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-[#0E0B09] border border-[#D4A359]/15 rounded-lg">
+            {(
+              [
+                { key: 'Takeaway', label: t.modes.Takeaway },
+                { key: 'Dine-in', label: t.modes['Dine-in'] },
+                { key: 'Group', label: t.modes.Group },
+              ] as const
+            ).map((mode) => (
               <button
-                key={mode}
+                key={mode.key}
                 type="button"
-                onClick={() => setServiceMode(mode)}
-                className={`py-2 text-xs font-medium rounded-md transition-colors cursor-pointer ${
-                  serviceMode === mode
-                    ? 'bg-[#FFFFFF] text-[#161514] shadow-sm'
-                    : 'text-[#5C5852] hover:text-[#161514]'
+                onClick={() => setServiceMode(mode.key)}
+                className={`py-2 px-1 text-xs font-medium rounded-md transition-colors cursor-pointer whitespace-nowrap truncate ${
+                  serviceMode === mode.key
+                    ? 'bg-[#D4A359] text-[#120D0A] font-semibold'
+                    : 'text-[#C7B8A5] hover:text-[#F5EFE6]'
                 }`}
               >
-                {mode === 'Takeaway' ? 'Takeaway Pickup' : 'Dine-in Table'}
+                {mode.label}
               </button>
             ))}
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label
+                htmlFor="pickup-window"
+                className="block text-[11px] font-medium text-[#C7B8A5] mb-1"
+              >
+                {t.arrivalLabel}
+              </label>
+              <select
+                id="pickup-window"
+                value={pickupWindow}
+                onChange={(e) =>
+                  setPickupWindow(
+                    e.target.value as
+                      | 'In 15 mins'
+                      | 'In 30 mins'
+                      | 'In 1 hour'
+                      | 'Evening (7–9 PM)'
+                  )
+                }
+                className="w-full px-3 py-2 text-xs bg-[#0E0B09] text-[#F5EFE6] border border-[#D4A359]/20 rounded-md focus:outline-none focus:border-[#D4A359]"
+              >
+                <option value="In 15 mins">{t.arrivalOptions['In 15 mins']}</option>
+                <option value="In 30 mins">{t.arrivalOptions['In 30 mins']}</option>
+                <option value="In 1 hour">{t.arrivalOptions['In 1 hour']}</option>
+                <option value="Evening (7–9 PM)">
+                  {t.arrivalOptions['Evening (7–9 PM)']}
+                </option>
+              </select>
+            </div>
+
+            {serviceMode !== 'Takeaway' ? (
+              <div>
+                <label
+                  htmlFor="guest-count"
+                  className="block text-[11px] font-medium text-[#C7B8A5] mb-1"
+                >
+                  {t.guestsLabel}
+                </label>
+                <select
+                  id="guest-count"
+                  value={guestCount}
+                  onChange={(e) =>
+                    setGuestCount(e.target.value as '2' | '4' | '6' | '8+')
+                  }
+                  className="w-full px-3 py-2 text-xs bg-[#0E0B09] text-[#F5EFE6] border border-[#D4A359]/20 rounded-md focus:outline-none focus:border-[#D4A359]"
+                >
+                  <option value="2">{t.guestOptions['2']}</option>
+                  <option value="4">{t.guestOptions['4']}</option>
+                  <option value="6">{t.guestOptions['6']}</option>
+                  <option value="8+">{t.guestOptions['8+']}</option>
+                </select>
+              </div>
+            ) : (
+              <div className="flex items-end">
+                <p className="text-[11px] text-[#B8A793] pb-2 leading-tight">
+                  {t.takeawayNote}
+                </p>
+              </div>
+            )}
           </div>
         </div>
 
         {/* Bag Items */}
         <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
           {items.length === 0 ? (
-            <div className="py-14 text-center border border-dashed border-[#161514]/15 rounded-lg px-6">
+            <div className="py-12 text-center border border-dashed border-[#D4A359]/25 rounded-lg bg-[#1C1511]/60 px-6">
               <ShoppingBag
-                className="w-8 h-8 text-[#5C5852] mx-auto mb-3"
+                className="w-8 h-8 text-[#D4A359] mx-auto mb-3"
                 strokeWidth={1.5}
               />
-              <p className="font-serif text-xl font-medium text-[#161514]">
-                Your order bag is empty
+              <p className="font-serif text-xl font-medium text-[#F5EFE6]">
+                {t.emptyTitle}
               </p>
-              <p className="text-sm text-[#5C5852] mt-1.5 leading-relaxed">
-                Add specialty brews, kulhad chai, toasties, or waffles from the
-                menu, or message us directly on WhatsApp.
+              <p className="text-sm text-[#C7B8A5] mt-1.5 leading-relaxed">
+                {t.emptyBody}
               </p>
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between text-xs text-[#5C5852]">
-                <span>{items.length} item(s) selected</span>
+              <div className="flex items-center justify-between text-xs text-[#C7B8A5]">
+                <span>{t.selectedCount(items.length)}</span>
                 <button
                   type="button"
                   onClick={onClearBag}
-                  className="underline hover:text-[#161514] cursor-pointer"
+                  className="underline hover:text-[#D4A359] cursor-pointer"
                 >
-                  Clear all
+                  {t.clearAll}
                 </button>
               </div>
 
-              <ul className="divide-y divide-[#161514]/10 border-t border-b border-[#161514]/10">
-                {items.map(({ item, quantity }) => (
-                  <li key={item.id} className="py-4 flex items-start justify-between gap-4">
-                    <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-[#161514] leading-snug">
-                        {item.name}
-                      </p>
-                      <p className="text-xs text-[#5C5852] mt-0.5 tabular-nums">
-                        ₹{item.price} each
-                      </p>
-                    </div>
+              <ul className="divide-y divide-[#D4A359]/15 border-t border-b border-[#D4A359]/15">
+                {items.map(({ item, quantity, prep = 'Standard' }) => {
+                  const displayName = menuItemsText[item.id]?.name ?? item.name;
+                  return (
+                    <li key={item.id} className="py-4 space-y-2.5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-sm font-semibold text-[#F5EFE6] leading-snug">
+                            {displayName}
+                          </p>
+                          <p className="text-xs text-[#C7B8A5] mt-0.5 tabular-nums">
+                            ₹{item.price} {t.each}
+                          </p>
+                        </div>
 
-                    <div className="flex items-center gap-3 shrink-0">
-                      <div className="inline-flex items-center border border-[#161514]/15 rounded-md bg-white">
-                        <button
-                          type="button"
-                          aria-label={`Decrease quantity of ${item.name}`}
-                          onClick={() => onUpdateQty(item.id, -1)}
-                          className="w-8 h-8 inline-flex items-center justify-center text-[#161514] hover:bg-[#EFEFED] transition-colors cursor-pointer"
-                        >
-                          <Minus className="w-3.5 h-3.5" />
-                        </button>
-                        <span className="w-7 text-center text-xs font-medium tabular-nums">
-                          {quantity}
-                        </span>
-                        <button
-                          type="button"
-                          aria-label={`Increase quantity of ${item.name}`}
-                          onClick={() => onUpdateQty(item.id, 1)}
-                          className="w-8 h-8 inline-flex items-center justify-center text-[#161514] hover:bg-[#EFEFED] transition-colors cursor-pointer"
-                        >
-                          <Plus className="w-3.5 h-3.5" />
-                        </button>
+                        <div className="flex items-center gap-2.5 shrink-0">
+                          <div className="inline-flex items-center border border-[#D4A359]/25 rounded-md bg-[#0E0B09]">
+                            <button
+                              type="button"
+                              aria-label={`Decrease quantity of ${displayName}`}
+                              onClick={() => onUpdateQty(item.id, -1)}
+                              className="w-8 h-8 inline-flex items-center justify-center text-[#F5EFE6] hover:bg-[#241B15] transition-colors cursor-pointer"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
+                            <span className="w-7 text-center text-xs font-medium tabular-nums">
+                              {quantity}
+                            </span>
+                            <button
+                              type="button"
+                              aria-label={`Increase quantity of ${displayName}`}
+                              onClick={() => onUpdateQty(item.id, 1)}
+                              className="w-8 h-8 inline-flex items-center justify-center text-[#F5EFE6] hover:bg-[#241B15] transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <span className="w-12 text-right text-sm font-semibold tabular-nums text-[#D4A359]">
+                            ₹{item.price * quantity}
+                          </span>
+
+                          <button
+                            type="button"
+                            aria-label={`Remove ${displayName}`}
+                            onClick={() => onRemoveItem(item.id)}
+                            className="p-1.5 text-[#C7B8A5] hover:text-red-400 transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
 
-                      <span className="w-12 text-right text-sm font-semibold tabular-nums text-[#161514]">
-                        ₹{item.price * quantity}
-                      </span>
-
-                      <button
-                        type="button"
-                        aria-label={`Remove ${item.name}`}
-                        onClick={() => onRemoveItem(item.id)}
-                        className="p-1.5 text-[#5C5852] hover:text-red-700 transition-colors cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
+                      {/* Per-item prep customization */}
+                      <div className="flex items-center justify-between gap-2">
+                        <label
+                          htmlFor={`prep-${item.id}`}
+                          className="text-[11px] text-[#9E8D79]"
+                        >
+                          {t.preferenceLabel}
+                        </label>
+                        <select
+                          id={`prep-${item.id}`}
+                          value={prep}
+                          onChange={(e) =>
+                            onUpdatePrep(
+                              item.id,
+                              e.target.value as ItemPrepOption
+                            )
+                          }
+                          className="px-2.5 py-1 text-[11px] bg-[#0E0B09] text-[#F5EFE6] border border-[#D4A359]/20 rounded focus:outline-none focus:border-[#D4A359]"
+                        >
+                          {PREP_OPTIONS.map((opt) => (
+                            <option key={opt} value={opt}>
+                              {t.prepOptions[opt]}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    </li>
+                  );
+                })}
               </ul>
             </>
           )}
@@ -204,44 +349,44 @@ export function TakeawayDrawer({
             <div>
               <label
                 htmlFor="guest-name"
-                className="block text-xs font-medium text-[#4A4640] mb-1"
+                className="block text-xs font-medium text-[#C7B8A5] mb-1"
               >
-                Your Name (optional)
+                {t.nameLabel}
               </label>
               <input
                 id="guest-name"
                 type="text"
                 value={guestName}
                 onChange={(e) => setGuestName(e.target.value)}
-                placeholder="e.g. Aarav Patel"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#161514]/15 rounded-md focus:outline-none focus:border-[#1B3B2B]"
+                placeholder={t.namePlaceholder}
+                className="w-full px-3.5 py-2.5 text-sm bg-[#0E0B09] text-[#F5EFE6] placeholder:text-[#7D6E5D] border border-[#D4A359]/20 rounded-md focus:outline-none focus:border-[#D4A359]"
               />
             </div>
             <div>
               <label
                 htmlFor="order-notes"
-                className="block text-xs font-medium text-[#4A4640] mb-1"
+                className="block text-xs font-medium text-[#C7B8A5] mb-1"
               >
-                Spice / Sugar Preference or Arrival Time
+                {t.notesLabel}
               </label>
               <input
                 id="order-notes"
                 type="text"
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="e.g. Less sugar in cold brew, arriving at 5:30 PM"
-                className="w-full px-3.5 py-2.5 text-sm bg-white border border-[#161514]/15 rounded-md focus:outline-none focus:border-[#1B3B2B]"
+                placeholder={t.notesPlaceholder}
+                className="w-full px-3.5 py-2.5 text-sm bg-[#0E0B09] text-[#F5EFE6] placeholder:text-[#7D6E5D] border border-[#D4A359]/20 rounded-md focus:outline-none focus:border-[#D4A359]"
               />
             </div>
           </div>
         </div>
 
         {/* Footer Actions */}
-        <div className="px-6 py-5 border-t border-[#161514]/10 bg-white space-y-3">
+        <div className="px-6 py-5 border-t border-[#D4A359]/15 bg-[#0E0B09] space-y-3">
           {items.length > 0 && (
             <div className="flex items-center justify-between text-sm">
-              <span className="text-[#5C5852]">Estimated Subtotal</span>
-              <span className="font-serif text-2xl font-semibold text-[#161514] tabular-nums">
+              <span className="text-[#C7B8A5]">{t.subtotalLabel}</span>
+              <span className="font-serif text-2xl font-semibold text-[#D4A359] tabular-nums">
                 ₹{subtotal}
               </span>
             </div>
@@ -251,21 +396,25 @@ export function TakeawayDrawer({
             href={buildWhatsAppOrderUrl()}
             target="_blank"
             rel="noopener noreferrer"
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-medium bg-[#1B3B2B] text-[#F8F8F6] rounded-md hover:bg-[#142D20] transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold bg-[#D4A359] text-[#120D0A] rounded-md hover:bg-[#E2B66E] transition-colors"
           >
-            <span>Send {serviceMode} Order via WhatsApp</span>
-            <ArrowUpRight className="w-4 h-4" />
+            <span>{t.sendWhatsapp(t.modes[serviceMode])}</span>
+            <ArrowUpRight className="w-4 h-4 shrink-0" />
           </a>
 
           <a
             href={CAFE_INFO.phoneHref}
-            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium border border-[#161514]/20 text-[#161514] rounded-md hover:bg-[#F8F8F6] transition-colors"
+            className="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-medium border border-[#D4A359]/25 text-[#F5EFE6] rounded-md hover:bg-[#1C1511] transition-colors"
           >
-            <Phone className="w-3.5 h-3.5" />
-            <span>Call {CAFE_INFO.phoneDisplay}</span>
+            <Phone className="w-3.5 h-3.5 text-[#D4A359]" />
+            <span>
+              {t.callLabel} {CAFE_INFO.phoneDisplay}
+            </span>
           </a>
         </div>
       </div>
     </div>
   );
 }
+
+export default TakeawayDrawer;

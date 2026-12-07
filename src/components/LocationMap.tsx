@@ -12,6 +12,7 @@ import {
 } from '@vis.gl/react-google-maps';
 import { ArrowUpRight, MapPin, Navigation } from 'lucide-react';
 import { CAFE_INFO } from '../data/cafeData';
+import type { TranslationBundle } from '../i18n/translations';
 
 interface ResolvedPlace {
   position: google.maps.LatLngLiteral;
@@ -34,38 +35,44 @@ function useAdvancedMarkerRef() {
   return [refCallback, marker] as const;
 }
 
-function MapFallbackCard({ reason }: { reason?: string }) {
+function MapFallbackCard({
+  reason,
+  t,
+}: {
+  reason?: string;
+  t: TranslationBundle['location'];
+}) {
   return (
-    <div className="w-full h-[420px] md:h-[480px] rounded-xl border border-[#161514]/10 bg-[#EFEFED] flex flex-col items-center justify-center p-8 text-center">
-      <div className="w-12 h-12 rounded-full bg-[#1B3B2B]/10 text-[#1B3B2B] flex items-center justify-center mb-4">
+    <div className="w-full h-[420px] md:h-[480px] rounded-xl border border-[#D4A359]/20 bg-[#1C1511] flex flex-col items-center justify-center p-8 text-center">
+      <div className="w-12 h-12 rounded-full bg-[#D4A359]/15 text-[#D4A359] flex items-center justify-center mb-4">
         <MapPin className="w-6 h-6" strokeWidth={1.75} />
       </div>
-      <h3 className="font-serif text-2xl font-semibold text-[#161514]">
+      <h3 className="font-serif text-2xl font-semibold text-[#F5EFE6]">
         {CAFE_INFO.name}
       </h3>
-      <p className="text-sm text-[#4A4640] max-w-md mt-2 leading-relaxed">
-        {CAFE_INFO.address}
+      <p className="text-sm text-[#C7B8A5] max-w-md mt-2 leading-relaxed">
+        {t.addressValue}
       </p>
       {reason && (
-        <p className="text-xs text-[#5C5852] mt-2 max-w-sm">{reason}</p>
+        <p className="text-xs text-[#A89680] mt-2 max-w-sm">{reason}</p>
       )}
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <a
           href={CAFE_INFO.directionsHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#1B3B2B] text-[#F8F8F6] rounded-md hover:bg-[#142D20] transition-colors"
+          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold bg-[#D4A359] text-[#120D0A] rounded-md hover:bg-[#E2B66E] transition-colors"
         >
           <Navigation className="w-4 h-4" />
-          <span>Get Directions</span>
+          <span>{t.directionsBtn}</span>
         </a>
         <a
           href={CAFE_INFO.mapsSearchHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border border-[#161514]/20 text-[#161514] rounded-md hover:bg-white transition-colors"
+          className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium border border-[#D4A359]/25 text-[#F5EFE6] rounded-md hover:bg-[#241B15] transition-colors"
         >
-          <span>Open Google Maps</span>
+          <span>{t.openGoogleMaps}</span>
           <ArrowUpRight className="w-4 h-4" />
         </a>
       </div>
@@ -73,12 +80,12 @@ function MapFallbackCard({ reason }: { reason?: string }) {
   );
 }
 
-function CafeMapInner() {
+function CafeMapInner({ t }: { t: TranslationBundle['location'] }) {
   const placesLib = useMapsLibrary('places');
   const apiStatus = useApiLoadingStatus();
   const [resolvedPlace, setResolvedPlace] = useState<ResolvedPlace | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
   const [infoOpen, setInfoOpen] = useState(true);
   const [markerRef, marker] = useAdvancedMarkerRef();
   const hasFetchedRef = useRef(false);
@@ -91,7 +98,7 @@ function CafeMapInner() {
       if (apiStatus === APILoadingStatus.AUTH_FAILURE) {
         window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
       }
-      setErrorMsg('Interactive map is temporarily unavailable.');
+      setHasError(true);
       setIsLoading(false);
     }
   }, [apiStatus]);
@@ -136,7 +143,7 @@ function CafeMapInner() {
             googleMapsUri: match.googleMapsURI ?? undefined,
           });
         } else {
-          setErrorMsg('Unable to resolve map coordinates right now.');
+          setHasError(true);
         }
       } catch (err: unknown) {
         if (cancelled) return;
@@ -149,7 +156,7 @@ function CafeMapInner() {
         ) {
           window.dispatchEvent(new CustomEvent('gmp-quota-exceeded'));
         }
-        setErrorMsg('Unable to load live map view.');
+        setHasError(true);
       } finally {
         if (!cancelled) {
           setIsLoading(false);
@@ -164,23 +171,21 @@ function CafeMapInner() {
     };
   }, [placesLib]);
 
-  if (errorMsg) {
-    return <MapFallbackCard reason={errorMsg} />;
+  if (hasError) {
+    return <MapFallbackCard reason={t.mapUnavailable} t={t} />;
   }
 
   if (isLoading || !resolvedPlace) {
     return (
-      <div className="w-full h-[420px] md:h-[480px] rounded-xl border border-[#161514]/10 bg-[#EFEFED] flex flex-col items-center justify-center p-8 text-center">
-        <div className="w-8 h-8 border-2 border-[#1B3B2B] border-t-transparent rounded-full animate-spin mb-3" />
-        <p className="text-sm font-medium text-[#4A4640]">
-          Locating AD&apos;s Cafe on Anant University Road...
-        </p>
+      <div className="w-full h-[420px] md:h-[480px] rounded-xl border border-[#D4A359]/20 bg-[#1C1511] flex flex-col items-center justify-center p-8 text-center">
+        <div className="w-8 h-8 border-2 border-[#D4A359] border-t-transparent rounded-full animate-spin mb-3" />
+        <p className="text-sm font-medium text-[#C7B8A5]">{t.mapLocating}</p>
       </div>
     );
   }
 
   return (
-    <div className="w-full h-[420px] md:h-[480px] rounded-xl overflow-hidden border border-[#161514]/10 shadow-sm">
+    <div className="w-full h-[420px] md:h-[480px] rounded-xl overflow-hidden border border-[#D4A359]/25 shadow-xl">
       <GoogleMap
         defaultCenter={resolvedPlace.position}
         defaultZoom={16}
@@ -198,9 +203,9 @@ function CafeMapInner() {
           onClick={() => setInfoOpen(true)}
         >
           <Pin
-            background="#1B3B2B"
-            borderColor="#141312"
-            glyphColor="#F8F8F6"
+            background="#8C5327"
+            borderColor="#D4A359"
+            glyphColor="#F5EFE6"
           />
         </AdvancedMarker>
 
@@ -214,7 +219,7 @@ function CafeMapInner() {
                 {CAFE_INFO.name}
               </p>
               <p className="text-xs text-[#4A4640] mt-1 leading-relaxed">
-                {resolvedPlace.address}
+                {t.addressValue}
               </p>
               <a
                 href={resolvedPlace.googleMapsUri || CAFE_INFO.directionsHref}
@@ -222,7 +227,7 @@ function CafeMapInner() {
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1 mt-2 text-xs font-semibold text-[#1B3B2B] hover:underline"
               >
-                <span>Directions</span>
+                <span>{t.directionsBtn}</span>
                 <ArrowUpRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -233,13 +238,11 @@ function CafeMapInner() {
   );
 }
 
-export function LocationMap() {
+export function LocationMap({ t }: { t: TranslationBundle['location'] }) {
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
 
   if (!apiKey) {
-    return (
-      <MapFallbackCard reason="Open directions directly in Google Maps." />
-    );
+    return <MapFallbackCard reason={t.mapFallbackMsg} t={t} />;
   }
 
   return (
@@ -249,7 +252,9 @@ export function LocationMap() {
       region="IN"
       libraries={['places', 'marker']}
     >
-      <CafeMapInner />
+      <CafeMapInner t={t} />
     </APIProvider>
   );
 }
+
+export default LocationMap;
