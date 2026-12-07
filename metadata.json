@@ -1,0 +1,6 @@
+{
+  "name": "AD's Cafe — Specialty Coffee & Kitchen, Ahmedabad",
+  "description": "Boutique cafe and kitchen on Anant University Road, Bopal, Godhavi, Ahmedabad. Specialty coffee, kulhad chai, artisan toasties, and waffles for ₹1–200 per person. Dine-in & Takeaway.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
